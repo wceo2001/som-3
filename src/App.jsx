@@ -574,6 +574,122 @@ function Badge({ children, dark }) {
   return <span className={cx("inline-flex items-center rounded-full border px-3 py-1 text-[11px] uppercase tracking-[0.18em]", dark ? "border-white/15 bg-white/5 text-white/60" : "border-black/10 bg-white/70 text-black/55")}>{children}</span>;
 }
 
+function SystemToast({ notice, dark }) {
+  if (!notice) return null;
+
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={notice.id}
+        initial={{ opacity: 0, y: 18, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 12, scale: 0.98 }}
+        transition={{ duration: 0.25, ease: "easeOut" }}
+        className={cx(
+          "fixed bottom-5 right-5 z-[180] w-[min(92vw,360px)] rounded-[1.4rem] border p-4 shadow-2xl backdrop-blur-xl",
+          dark ? "border-white/10 bg-black/80 text-white" : "border-black/10 bg-white/90 text-black"
+        )}
+      >
+        <div className="flex items-center gap-3">
+          <span className={cx("h-2 w-2 rounded-full", dark ? "bg-white shadow-[0_0_18px_rgba(255,255,255,0.8)]" : "bg-black")} />
+          <p className="font-mono text-[11px] uppercase tracking-[0.22em] opacity-55">System Notice</p>
+        </div>
+        <p className="mt-3 font-mono text-sm uppercase tracking-[0.12em]">{notice.title}</p>
+        <p className={cx("mt-1 text-xs", dark ? "text-white/45" : "text-black/45")}>{notice.body}</p>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
+function ScanOverlay({ scan }) {
+  if (!scan) return null;
+
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={scan.id}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.18 }}
+        className="pointer-events-none fixed inset-0 z-[170] flex items-center justify-center bg-black/30 px-6 backdrop-blur-[2px]"
+      >
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.25 }}
+          className="w-[min(88vw,480px)] rounded-[1.6rem] border border-white/10 bg-black/80 p-5 text-white shadow-2xl"
+        >
+          <div className="flex items-center gap-3">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-white shadow-[0_0_18px_rgba(255,255,255,0.9)]" />
+            <p className="font-mono text-xs uppercase tracking-[0.22em] text-white/55">{scan.title}</p>
+          </div>
+          <div className="mt-4 h-1 overflow-hidden rounded-full bg-white/10">
+            <motion.div
+              initial={{ x: "-100%" }}
+              animate={{ x: "100%" }}
+              transition={{ duration: 0.7, ease: "easeInOut" }}
+              className="h-full w-1/2 rounded-full bg-white"
+            />
+          </div>
+          <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-white/45">{scan.body}</p>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
+function AccessGrantedSequence({ year, purpose, dark }) {
+  const lines = [
+    "ACCESS GRANTED",
+    `YEAR SYSTEM LOCKED: ${year}`,
+    `PURPOSE ROUTE GENERATED: ${purpose.title}`,
+    "SERVICE RIGHTS CHECKED",
+  ];
+
+  return (
+    <div className={cx("mt-5 rounded-[1.35rem] border p-4 font-mono", dark ? "border-white/10 bg-white/[0.035]" : "border-black/10 bg-black/[0.025]")}>
+      <div className="mb-3 flex items-center gap-2">
+        <span className={cx("h-2 w-2 rounded-full", dark ? "bg-white shadow-[0_0_14px_rgba(255,255,255,0.8)]" : "bg-black")} />
+        <p className={cx("text-[10px] uppercase tracking-[0.22em]", dark ? "text-white/45" : "text-black/45")}>Access Protocol</p>
+      </div>
+      <div className="space-y-2">
+        {lines.map((line, index) => (
+          <motion.div
+            key={`${year}-${purpose.id}-${line}`}
+            initial={{ opacity: 0, x: -8 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: index * 0.16, duration: 0.28 }}
+            className="flex items-center justify-between gap-4 text-[11px] uppercase tracking-[0.16em]"
+          >
+            <span className={dark ? "text-white/70" : "text-black/70"}>{line}</span>
+            <span className={dark ? "text-white/30" : "text-black/30"}>OK</span>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function MapHotspotButton({ spot, index, onSelect }) {
+  return (
+    <button
+      key={`${spot.sector}-${index}`}
+      onClick={() => onSelect(spot.sector)}
+      className="group absolute z-10 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black text-xs font-bold text-white shadow-lg transition hover:scale-110 focus:outline-none focus:ring-2 focus:ring-white/90"
+      style={{ left: spot.left, top: spot.top }}
+      aria-label={`${spot.label} / ${spot.name}`}
+    >
+      <span className="absolute inset-0 rounded-full border border-black/45 opacity-70 group-hover:animate-ping" />
+      <span className="relative z-10">{spot.label}</span>
+      <span className="pointer-events-none absolute left-1/2 top-[-2.4rem] z-20 hidden -translate-x-1/2 whitespace-nowrap rounded-full border border-white/20 bg-black/85 px-3 py-1 font-mono text-[10px] font-medium tracking-[0.12em] text-white shadow-xl group-hover:block">
+        ACCESS POINT {spot.label} / {spot.name}
+      </span>
+    </button>
+  );
+}
+
 function Dual({ en, ko, showKorean, dark, className = "" }) {
   return (
     <div className={className}>
@@ -750,15 +866,7 @@ function InteractiveCollisionMap({ dark, onSelect }) {
         <div className="relative">
           <img src={ASSETS.collisionMap} alt="Spatial collision map" className="block w-full" />
           {hotspots.map((spot, index) => (
-            <button
-              key={`${spot.sector}-${index}`}
-              onClick={() => onSelect(spot.sector)}
-              title={`${spot.label} / ${spot.name}`}
-              className="absolute z-10 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black text-xs font-bold text-white shadow-lg transition hover:scale-110 focus:outline-none focus:ring-2 focus:ring-white/90"
-              style={{ left: spot.left, top: spot.top }}
-            >
-              {spot.label}
-            </button>
+            <MapHotspotButton spot={spot} index={index} onSelect={onSelect} />
           ))}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-5">
             <p className="text-sm font-semibold text-white">Spatial Collision Map</p>
@@ -821,6 +929,7 @@ function AccessCard({ year, purpose, data, dark, showKorean }) {
         <div className="flex flex-wrap items-center gap-2"><Badge dark={dark}>Your access has been assigned</Badge><Badge dark={dark}>{year}</Badge></div>
         <div className="mt-5 flex items-start justify-between gap-4"><div><p className={cx("text-sm", dark ? "text-white/45" : "text-black/45")}>Purpose</p><h2 className="mt-1 text-3xl font-semibold tracking-[-0.04em]">{purpose.title}</h2>{showKorean && <p className={cx("mt-1 text-sm", dark ? "text-white/40" : "text-black/45")}>{purpose.ko}</p>}</div><div className={cx("rounded-2xl border p-3", dark ? "border-white/10 bg-white/5" : "border-black/10 bg-black/[0.03]")}><LockKeyhole size={22} /></div></div>
         <div className="mt-6 grid gap-3 sm:grid-cols-2"><InfoBlock label="Primary System" value={data.primary} dark={dark} /><InfoBlock label="Year Mode" value={yearModes[year].label} dark={dark} /></div>
+        <AccessGrantedSequence key={`${year}-${purpose.id}`} year={year} purpose={purpose} dark={dark} />
       </div>
       <div className="p-6">
         <p className={cx("text-xs font-semibold uppercase tracking-[0.2em]", dark ? "text-white/40" : "text-black/40")}>Required Access</p>
@@ -890,15 +999,7 @@ function InteractiveScenarioMap({ year, dark, activeSector, onSelect }) {
       <div className="relative overflow-hidden rounded-[1.8rem] border border-black/10 bg-white">
         <img src={ASSETS.maps[year]} alt={`${year} overall scenario map`} className="block w-full" />
         {hotspots.map((spot, index) => (
-          <button
-            key={`${spot.sector}-${index}`}
-            onClick={() => onSelect(spot.sector)}
-            title={`${spot.label} / ${spot.name}`}
-            className="absolute z-10 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black text-xs font-bold text-white shadow-lg transition hover:scale-110 focus:outline-none focus:ring-2 focus:ring-white/90"
-            style={{ left: spot.left, top: spot.top }}
-          >
-            {spot.label}
-          </button>
+          <MapHotspotButton spot={spot} index={index} onSelect={onSelect} />
         ))}
       </div>
     </div>
@@ -1059,6 +1160,77 @@ function SoundController({ audioRef, soundOn }) {
   return <audio ref={audioRef} src={BGM_SRC} loop preload="auto" aria-label="City background sound" />;
 }
 
+function TypewriterText({ text, speed = 34, className = "" }) {
+  const [displayed, setDisplayed] = useState("");
+
+  useEffect(() => {
+    setDisplayed("");
+    let index = 0;
+
+    const timer = setInterval(() => {
+      index += 1;
+      setDisplayed(text.slice(0, index));
+      if (index >= text.length) clearInterval(timer);
+    }, speed);
+
+    return () => clearInterval(timer);
+  }, [text, speed]);
+
+  return (
+    <p className={cx("whitespace-pre-line font-mono tracking-[0.08em]", className)}>
+      {displayed}
+      <span className="ml-1 animate-pulse">_</span>
+    </p>
+  );
+}
+
+function IntroOverlay({ onDone }) {
+  const [phase, setPhase] = useState(1);
+
+  useEffect(() => {
+    const phaseTimer = setTimeout(() => setPhase(2), 2600);
+    const doneTimer = setTimeout(onDone, 7200);
+
+    return () => {
+      clearTimeout(phaseTimer);
+      clearTimeout(doneTimer);
+    };
+  }, [onDone]);
+
+  const message =
+    phase === 1
+      ? "VERIFYING ACCESS AUTHORIZATION..."
+      : "THANK YOU FOR USING SASANG OS.\nPLEASE REVIEW THE SYSTEMS OF 2050 AND 2075.";
+
+  return (
+    <motion.div
+      initial={{ opacity: 1 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.9, ease: "easeInOut" }}
+      className="fixed inset-0 z-[300] flex items-center justify-center bg-black px-6 text-white"
+    >
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={phase}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.55, ease: "easeOut" }}
+          className="text-center"
+        >
+          <div className="mx-auto mb-6 h-2 w-2 rounded-full bg-white shadow-[0_0_24px_rgba(255,255,255,0.85)]" />
+          <TypewriterText
+            text={message}
+            speed={phase === 1 ? 42 : 30}
+            className="text-sm leading-7 text-white/85 md:text-base"
+          />
+        </motion.div>
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
 function MethodView({ showKorean, dark }) {
   const steps = [
     ["10 Drivers", "Aging, culture, education, energy, finance, migration, mobility, real estate, trade/industry, urban form"],
@@ -1092,8 +1264,48 @@ export default function FutureSasangOS() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [videoOverlay, setVideoOverlay] = useState(null);
   const [soundOn, setSoundOn] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
+  const [systemNotice, setSystemNotice] = useState(null);
+  const [scanNotice, setScanNotice] = useState(null);
   const audioRef = useRef(null);
   const dark = year === 2075;
+
+  useEffect(() => {
+    setShowIntro(true);
+  }, []);
+
+  const pushSystemNotice = (title, body) => {
+    const id = Date.now();
+    setSystemNotice({ id, title, body });
+    window.setTimeout(() => {
+      setSystemNotice((current) => (current?.id === id ? null : current));
+    }, 2400);
+  };
+
+  const pushScanNotice = (title, body) => {
+    const id = Date.now();
+    setScanNotice({ id, title, body });
+    window.setTimeout(() => {
+      setScanNotice((current) => (current?.id === id ? null : current));
+    }, 850);
+  };
+
+  const handleYearChange = (nextYear) => {
+    if (nextYear === year) return;
+    setYear(nextYear);
+    pushSystemNotice(`SYSTEM YEAR UPDATED: ${nextYear}`, "ACCESS RULES RECALIBRATED");
+  };
+
+  const handleViewChange = (nextView) => {
+    if (nextView === view) return;
+    const labels = {
+      home: "LOADING MANUAL INTERFACE...",
+      sectors: "SYNCING SCENARIO SECTOR DATA...",
+      method: "LOADING METHOD MATRIX...",
+    };
+    pushScanNotice(labels[nextView] ?? "LOADING SYSTEM DATA...", "ROUTE, RIGHTS, AND MAP LAYERS ARE BEING VERIFIED");
+    window.setTimeout(() => setView(nextView), 180);
+  };
 
   const toggleSound = async () => {
     const audio = audioRef.current;
@@ -1116,6 +1328,10 @@ export default function FutureSasangOS() {
   };
   const backgroundClass = dark ? "min-h-screen bg-[#08090b] text-white" : "min-h-screen bg-[#f4f2ea] text-black";
 
+  if (showIntro) {
+    return <IntroOverlay onDone={() => setShowIntro(false)} />;
+  }
+
   return (
     <main className={backgroundClass}>
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
@@ -1123,14 +1339,16 @@ export default function FutureSasangOS() {
         <div className={cx("absolute inset-0 bg-[size:42px_42px]", dark ? "bg-[linear-gradient(rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.035)_1px,transparent_1px)]" : "bg-[linear-gradient(rgba(0,0,0,0.045)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.045)_1px,transparent_1px)]")} />
       </div>
       <div className="relative z-10">
-        <TopNav view={view} setView={setView} year={year} setYear={setYear} showKorean={showKorean} setShowKorean={setShowKorean} setMenuOpen={setMenuOpen} dark={dark} soundOn={soundOn} toggleSound={toggleSound} />
+        <TopNav view={view} setView={handleViewChange} year={year} setYear={handleYearChange} showKorean={showKorean} setShowKorean={setShowKorean} setMenuOpen={setMenuOpen} dark={dark} soundOn={soundOn} toggleSound={toggleSound} />
         <SoundController audioRef={audioRef} soundOn={soundOn} />
-        <MobileMenu open={menuOpen} setOpen={setMenuOpen} setView={setView} year={year} setYear={setYear} showKorean={showKorean} setShowKorean={setShowKorean} soundOn={soundOn} toggleSound={toggleSound} />
+        <ScanOverlay scan={scanNotice} />
+        <SystemToast notice={systemNotice} dark={dark} />
+        <MobileMenu open={menuOpen} setOpen={setMenuOpen} setView={handleViewChange} year={year} setYear={handleYearChange} showKorean={showKorean} setShowKorean={setShowKorean} soundOn={soundOn} toggleSound={toggleSound} />
         <AnimatePresence><VideoOverlay video={videoOverlay} onClose={() => setVideoOverlay(null)} /></AnimatePresence>
         <AnimatePresence mode="wait">
           <motion.div key={`${view}-${year}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.22 }}>
-            {view === "home" && <HomeView year={year} setYear={setYear} selectedPurpose={selectedPurpose} setSelectedPurpose={setSelectedPurpose} setView={setView} showKorean={showKorean} dark={dark} setVideoOverlay={setVideoOverlay} setActiveSector={setActiveSector} />}
-            {view === "sectors" && <SectorsView year={year} setYear={setYear} showKorean={showKorean} dark={dark} activeSector={activeSector} setActiveSector={setActiveSector} />}
+            {view === "home" && <HomeView year={year} setYear={handleYearChange} selectedPurpose={selectedPurpose} setSelectedPurpose={setSelectedPurpose} setView={handleViewChange} showKorean={showKorean} dark={dark} setVideoOverlay={setVideoOverlay} setActiveSector={setActiveSector} />}
+            {view === "sectors" && <SectorsView year={year} setYear={handleYearChange} showKorean={showKorean} dark={dark} activeSector={activeSector} setActiveSector={setActiveSector} />}
             {view === "method" && <MethodView showKorean={showKorean} dark={dark} />}
           </motion.div>
         </AnimatePresence>
